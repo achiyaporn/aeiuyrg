@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#f4f6f9;
+margin:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+input,select,textarea,button{
+width:100%;
+padding:10px;
+margin:5px 0;
+}
+
+button{
+background:#0066cc;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+th{
+background:#0066cc;
+color:white;
+}
+
+.hidden{
+display:none;
+}
+
+.delete-btn{
+background:red;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container" id="loginBox">
+
+<h2>🔐 เข้าสู่ระบบแอดมิน</h2>
+
+<input
+type="text"
+id="username"
+placeholder="Username">
+
+<input
+type="password"
+id="password"
+placeholder="Password">
+
+<button onclick="loginAdmin()">
+เข้าสู่ระบบ
+</button>
+
+</div>
+
+<div class="container hidden" id="adminPanel">
+
+<h2>⚙️ จัดการข้อมูลเหตุการณ์</h2>
+
+<a href="index.html">
+<button>🏠 กลับหน้าหลัก</button>
+</a>
+
+<input type="date" id="eventDate">
+
+<input
+type="text"
+id="eventType"
+placeholder="ประเภทภัย">
+
+<input
+type="text"
+id="province"
+placeholder="จังหวัด">
+
+<input
+type="text"
+id="district"
+placeholder="อำเภอ">
+
+<input
+type="text"
+id="reporter"
+placeholder="ผู้แจ้ง">
+
+<input
+type="text"
+id="phone"
+placeholder="เบอร์โทร">
+
+<textarea
+id="detail"
+placeholder="รายละเอียดเหตุการณ์">
+</textarea>
+
+<button onclick="addEvent()">
+➕ เพิ่มเหตุการณ์
+</button>
+
+<table>
+
+<thead>
+<tr>
+<th>วันที่</th>
+<th>ประเภทภัย</th>
+<th>จังหวัด</th>
+<th>อำเภอ</th>
+<th>ผู้แจ้ง</th>
+<th>เบอร์โทร</th>
+<th>จัดการ</th>
+</tr>
+</thead>
+
+<tbody id="eventTable"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+const ADMIN_USER="admin";
+const ADMIN_PASS="1234";
+
+function loginAdmin(){
+
+const user=
+document.getElementById("username").value;
+
+const pass=
+document.getElementById("password").value;
+
+if(user===ADMIN_USER &&
+pass===ADMIN_PASS){
+
+document.getElementById("loginBox")
+.classList.add("hidden");
+
+document.getElementById("adminPanel")
+.classList.remove("hidden");
+
+displayData();
+
+}else{
+
+alert("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+
+}
+
+}
+
+let events=
+JSON.parse(localStorage.getItem("events")) || [];
+
+function saveData(){
+
+localStorage.setItem(
+"events",
+JSON.stringify(events)
+);
+
+}
+
+function addEvent(){
+
+const event={
+
+date:
+document.getElementById("eventDate").value,
+
+type:
+document.getElementById("eventType").value,
+
+province:
+document.getElementById("province").value,
+
+district:
+document.getElementById("district").value,
+
+reporter:
+document.getElementById("reporter").value,
+
+phone:
+document.getElementById("phone").value,
+
+detail:
+document.getElementById("detail").value
+
+};
+
+events.push(event);
+
+saveData();
+
+displayData();
+
+alert("บันทึกข้อมูลสำเร็จ");
+
+}
+
+function deleteEvent(index){
+
+if(confirm("ต้องการลบข้อมูลหรือไม่?")){
+
+events.splice(index,1);
+
+saveData();
+
+displayData();
+
+}
+
+}
+
+function displayData(){
+
+let html="";
+
+events.forEach((item,index)=>{
+
+html += `
+<tr>
+<td>${item.date}</td>
+<td>${item.type}</td>
+<td>${item.province}</td>
+<td>${item.district}</td>
+<td>${item.reporter}</td>
+<td>${item.phone}</td>
+<td>
+<button
+class="delete-btn"
+onclick="deleteEvent(${index})">
+ลบ
+</button>
+</td>
+</tr>
+`;
+
+});
+
+document.getElementById("eventTable")
+.innerHTML = html;
+
+}
+
+</script>
+
+</body>
+</html>
